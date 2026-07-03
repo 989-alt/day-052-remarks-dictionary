@@ -1,0 +1,12 @@
+{
+  "name": "day-052-remarks-dictionary",
+  "version": "1.0.0",
+  "description": "단원별 평어 사전 - 초등 교사용 과목별/성취수준별 평어 문구 카탈로그",
+  "private": true,
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1"
+  }
+}

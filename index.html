@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>단원별 평어 사전</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#2563EB;
+    --secondary:#3B82F6;
+    --bg:#F8FAFC;
+    --surface:#FFFFFF;
+    --text:#1E293B;
+    --muted:#475569;
+    --border:#E2E8F0;
+    --success:#16A34A;
+    --favorite:#F59E0B;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Noto Sans KR','Inter',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.6;
+    font-size:16px;
+  }
+  button{font-family:inherit;}
+  button, .clickable{cursor:pointer;}
+  a{color:inherit;}
+  .icon{width:18px;height:18px;flex-shrink:0;}
+
+  /* Topbar */
+  .topbar{
+    position:sticky; top:0; z-index:30;
+    height:60px; display:flex; align-items:center; justify-content:space-between;
+    padding:0 20px; background:var(--surface); border-bottom:1px solid var(--border);
+  }
+  .brand{display:flex; align-items:center; gap:10px; font-weight:700; font-size:18px;}
+  .brand .icon{width:22px;height:22px;color:var(--primary);}
+  .topbar-actions{display:flex; gap:8px; align-items:center;}
+  .btn{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:8px 14px; border-radius:8px; border:1px solid var(--border);
+    background:var(--surface); color:var(--text); font-size:14px; font-weight:500;
+    transition:background-color 200ms, border-color 200ms;
+  }
+  .btn:hover{background:#F1F5F9;}
+  .btn:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{
+    outline:2px solid var(--primary); outline-offset:2px;
+  }
+  .btn-primary{background:var(--primary); color:#fff; border-color:var(--primary);}
+  .btn-primary:hover{background:#1D4ED8;}
+
+  /* Layout */
+  .layout{display:flex; min-height:calc(100vh - 60px);}
+  .sidebar{
+    width:220px; flex-shrink:0; background:var(--bg);
+    border-right:1px solid var(--border); padding:16px 8px;
+  }
+  .sidebar-label{
+    font-size:12px; text-transform:uppercase; letter-spacing:0.05em;
+    color:var(--muted); font-weight:600; padding:12px 12px 6px;
+  }
+  .sidebar-tab{
+    display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+    padding:9px 12px; border:none; background:transparent; border-left:3px solid transparent;
+    border-radius:6px; color:var(--text); font-size:14px; transition:background-color 150ms, border-color 150ms;
+  }
+  .sidebar-tab:hover{background:#EFF6FF;}
+  .sidebar-tab.active{
+    background:#EFF6FF; border-left:3px solid var(--primary); font-weight:600; color:var(--primary);
+  }
+  .subject-dot{width:10px; height:10px; border-radius:50%; flex-shrink:0;}
+
+  .content{flex:1; padding:20px 24px; min-width:0;}
+  .toolbar{display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:16px;}
+  .search-wrap{
+    position:relative; flex:1; min-width:220px;
+  }
+  .search-wrap .icon{
+    position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--muted);
+  }
+  #search-input{
+    width:100%; padding:10px 12px 10px 36px; border:1px solid var(--border); border-radius:8px;
+    font-size:15px; background:var(--surface); color:var(--text);
+  }
+  .level-filter{display:flex; gap:6px; flex-wrap:wrap;}
+  .level-chip{
+    padding:7px 12px; border-radius:999px; border:1px solid var(--border); background:var(--surface);
+    font-size:13px; color:var(--muted); transition:background-color 150ms, color 150ms, border-color 150ms;
+  }
+  .level-chip:hover{background:#F1F5F9;}
+  .level-chip.active{background:var(--primary); border-color:var(--primary); color:#fff; font-weight:600;}
+
+  /* Custom form */
+  #custom-form-wrap{
+    background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:16px;
+  }
+  .form-row{display:flex; gap:12px; flex-wrap:wrap; margin-bottom:10px;}
+  .form-field{display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--muted);}
+  .form-field select, .form-field input{
+    padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:14px; color:var(--text);
+  }
+  #cf-text{
+    width:100%; min-height:70px; padding:10px 12px; border:1px solid var(--border); border-radius:8px;
+    font-size:15px; font-family:inherit; resize:vertical;
+  }
+  .form-actions{display:flex; gap:8px; margin-top:10px;}
+
+  /* Card grid */
+  .card-grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:16px;
+  }
+  .phrase-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px;
+    display:flex; flex-direction:column; gap:10px;
+    transition:box-shadow 200ms;
+  }
+  .phrase-card:hover{box-shadow:0 4px 14px rgba(15,23,42,0.08);}
+  .card-top{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  .subject-chip{
+    display:inline-flex; align-items:center; padding:3px 10px; border-radius:999px;
+    font-size:12px; font-weight:600;
+  }
+  .card-meta{font-size:12px; color:var(--muted);}
+  .card-text{font-size:15px; color:var(--text); flex:1;}
+  .card-actions{display:flex; gap:6px; justify-content:flex-end;}
+  .icon-btn{
+    display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px;
+    border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    transition:background-color 150ms, color 150ms, border-color 150ms;
+  }
+  .icon-btn:hover{background:#F1F5F9;}
+  .icon-btn.fav-active{color:var(--favorite); border-color:var(--favorite);}
+  .icon-btn.copy-btn:hover{color:var(--primary); border-color:var(--primary);}
+  .icon-btn.delete-btn.confirming{background:#FEE2E2; color:#B91C1C; border-color:#FCA5A5;}
+
+  .empty-state{color:var(--muted); text-align:center; padding:40px 0; font-size:15px;}
+
+  /* Toast */
+  .toast{
+    position:fixed; right:20px; bottom:20px; z-index:50;
+    background:var(--text); color:#fff; padding:12px 18px; border-radius:10px;
+    font-size:14px; box-shadow:0 8px 24px rgba(15,23,42,0.25);
+    display:flex; align-items:center; gap:8px;
+  }
+  .toast.success{background:var(--success);}
+
+  @media (max-width:768px){
+    .layout{flex-direction:column;}
+    .sidebar{
+      width:100%; display:flex; overflow-x:auto; gap:4px; padding:10px; border-right:none;
+      border-bottom:1px solid var(--border);
+    }
+    .sidebar-label{display:none;}
+    .sidebar-tab{white-space:nowrap; border-left:none; border-bottom:3px solid transparent;}
+    .sidebar-tab.active{border-left:none; border-bottom:3px solid var(--primary);}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>단원별 평어 사전</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn" id="export-btn" data-testid="export-btn" aria-label="데이터 내보내기">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        내보내기
+      </button>
+      <label class="btn" id="import-btn" data-testid="import-btn" for="import-file" aria-label="데이터 가져오기">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        가져오기
+      </label>
+      <input type="file" id="import-file" data-testid="import-file" accept="application/json" hidden />
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" data-testid="sidebar">
+      <nav id="sidebar-nav" data-testid="sidebar-nav"></nav>
+    </aside>
+
+    <main class="content" data-testid="content">
+      <div class="toolbar" data-testid="toolbar">
+        <div class="search-wrap">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="search-input" data-testid="search-input" placeholder="문구, 과목, 단원 검색..." aria-label="평어 검색" />
+        </div>
+        <div class="level-filter" id="level-filter" data-testid="level-filter"></div>
+      </div>
+
+      <div id="custom-form-wrap" data-testid="custom-form-wrap" hidden>
+        <form id="custom-form" data-testid="custom-form">
+          <div class="form-row">
+            <div class="form-field">
+              <label for="cf-subject">과목</label>
+              <select id="cf-subject" data-testid="cf-subject"></select>
+            </div>
+            <div class="form-field">
+              <label for="cf-level">성취수준</label>
+              <select id="cf-level" data-testid="cf-level"></select>
+            </div>
+            <div class="form-field">
+              <label for="cf-unit">단원(선택)</label>
+              <input id="cf-unit" data-testid="cf-unit" type="text" placeholder="예: 2단원" />
+            </div>
+          </div>
+          <textarea id="cf-text" data-testid="cf-text" placeholder="나만의 평어 문구를 입력하세요" required></textarea>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="cf-submit" data-testid="cf-submit">추가</button>
+            <button type="button" class="btn" id="cf-cancel" data-testid="cf-cancel" hidden>취소</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="card-grid" class="card-grid" data-testid="card-grid"></div>
+      <p id="empty-state" class="empty-state" data-testid="empty-state" hidden>검색 결과가 없습니다.</p>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" data-testid="toast" hidden role="status"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var FAV_KEY = 'remarksDict.favorites';
+  var CUSTOM_KEY = 'remarksDict.customPhrases';
+
+  var SUBJECTS = [
+    {id:'korean',  name:'국어',   bg:'#FEE2E2', fg:'#991B1B'},
+    {id:'math',    name:'수학',   bg:'#DBEAFE', fg:'#1E40AF'},
+    {id:'society', name:'사회',   bg:'#FEF3C7', fg:'#92400E'},
+    {id:'science', name:'과학',   bg:'#DCFCE7', fg:'#166534'},
+    {id:'english', name:'영어',   bg:'#EDE9FE', fg:'#5B21B6'},
+    {id:'arts',    name:'예체능', bg:'#FCE7F3', fg:'#9D174D'}
+  ];
+
+  var LEVELS = ['매우잘함','잘함','보통','노력요함'];
+
+  var PHRASE_BANK = {
+    korean: {
+      '매우잘함': [
+        '다양한 글의 짜임을 정확히 파악하고 자신의 생각을 논리적으로 표현함.',
+        '낱말의 뜻을 문맥 속에서 정확히 이해하고 적절히 활용함.',
+        '이야기의 인물, 사건, 배경을 깊이 있게 분석하여 발표함.'
+      ],
+      '잘함': [
+        '글의 중심 내용을 잘 파악하고 자신의 느낌을 표현함.',
+        '맞춤법과 띄어쓰기를 바르게 사용하여 글을 작성함.',
+        '듣기·말하기 상황에서 예의 바르게 자신의 의견을 나눔.'
+      ],
+      '보통': [
+        '글의 중심 내용을 대체로 이해하나 표현이 다소 미흡함.',
+        '기본적인 문법 규칙을 이해하고 있으나 적용이 서툼.',
+        '발표 활동에 참여하나 자신감이 다소 부족함.'
+      ],
+      '노력요함': [
+        '글의 내용을 파악하는 데 어려움을 겪어 반복 지도가 필요함.',
+        '맞춤법과 문장 부호 사용에 대한 지속적인 연습이 필요함.',
+        '발표와 토의 활동에 소극적이어서 격려가 필요함.'
+      ]
+    },
+    math: {
+      '매우잘함': [
+        '사칙연산의 원리를 정확히 이해하고 다양한 문제에 응용함.',
+        '도형의 성질을 논리적으로 설명하고 문제 해결에 활용함.',
+        '규칙을 스스로 발견하고 이를 식으로 나타내는 능력이 뛰어남.'
+      ],
+      '잘함': [
+        '기본 연산을 정확히 수행하고 문제를 잘 해결함.',
+        '도형과 측정 단원의 개념을 이해하고 적용함.',
+        '표와 그래프를 이용해 자료를 정리하고 해석함.'
+      ],
+      '보통': [
+        '기본 연산은 가능하나 복잡한 문제에서 실수가 잦음.',
+        '도형의 개념은 이해하나 응용 문제에 어려움을 느낌.',
+        '자료 정리는 가능하나 해석에 도움이 필요함.'
+      ],
+      '노력요함': [
+        '기초 연산 능력의 반복 연습이 필요함.',
+        '도형과 측정 개념에 대한 기본기 다지기가 필요함.',
+        '문제를 스스로 해결하는 데 어려움이 있어 개별 지도가 필요함.'
+      ]
+    },
+    society: {
+      '매우잘함': [
+        '우리 지역의 특성과 변화 과정을 깊이 있게 탐구하여 발표함.',
+        '사회 현상을 다양한 자료를 바탕으로 분석하고 설명함.',
+        '역사적 사건의 인과 관계를 논리적으로 설명함.'
+      ],
+      '잘함': [
+        '우리 고장과 사회 현상에 대해 관심을 갖고 조사함.',
+        '지도와 자료를 활용하여 필요한 정보를 잘 찾음.',
+        '다양한 문화를 존중하는 태도를 보임.'
+      ],
+      '보통': [
+        '사회 현상에 대한 기본 개념은 이해하나 설명이 부족함.',
+        '자료 조사는 하나 정리와 발표에 어려움을 느낌.',
+        '협동 학습에 참여하나 적극성이 다소 부족함.'
+      ],
+      '노력요함': [
+        '사회 기본 개념 이해를 위한 추가 학습이 필요함.',
+        '자료를 찾고 정리하는 방법에 대한 지도가 필요함.',
+        '모둠 활동 참여에 소극적이어서 격려가 필요함.'
+      ]
+    },
+    science: {
+      '매우잘함': [
+        '관찰과 실험을 통해 과학적 원리를 정확히 이해하고 설명함.',
+        '탐구 문제를 스스로 설정하고 체계적으로 해결함.',
+        '실험 결과를 분석하여 타당한 결론을 도출함.'
+      ],
+      '잘함': [
+        '관찰과 실험에 적극적으로 참여하고 결과를 기록함.',
+        '과학적 개념을 이해하고 생활 속에서 적용함.',
+        '실험 안전 수칙을 잘 지키며 활동함.'
+      ],
+      '보통': [
+        '실험에 참여하나 결과 정리에 도움이 필요함.',
+        '과학 개념 이해는 하나 설명이 미흡함.',
+        '탐구 활동에서 협력이 다소 부족함.'
+      ],
+      '노력요함': [
+        '관찰과 실험 활동에 대한 흥미 유발이 필요함.',
+        '기본 과학 개념 이해를 위한 반복 지도가 필요함.',
+        '탐구 보고서 작성에 대한 지도가 필요함.'
+      ]
+    },
+    english: {
+      '매우잘함': [
+        '영어로 자신의 생각을 자신 있게 표현하고 의사소통함.',
+        '다양한 어휘와 표현을 정확하게 활용함.',
+        '듣기와 읽기 이해력이 뛰어나 내용을 정확히 파악함.'
+      ],
+      '잘함': [
+        '기본적인 영어 표현을 이해하고 상황에 맞게 사용함.',
+        '간단한 문장을 읽고 이해하는 능력을 갖춤.',
+        '짝 활동과 역할극에 적극적으로 참여함.'
+      ],
+      '보통': [
+        '기본 어휘는 알고 있으나 문장 구성에 어려움을 느낌.',
+        '듣기 활동은 가능하나 말하기에 자신감이 부족함.',
+        '활동 참여는 하나 발음 교정이 필요함.'
+      ],
+      '노력요함': [
+        '기초 어휘와 문장 학습에 대한 반복 지도가 필요함.',
+        '듣기와 말하기 활동에서 흥미를 갖도록 지도가 필요함.',
+        '영어 학습에 대한 자신감 향상이 필요함.'
+      ]
+    },
+    arts: {
+      '매우잘함': [
+        '체육 활동에서 규칙을 준수하며 뛰어난 신체 능력을 보임.',
+        '음악적 표현력이 풍부하며 리듬감이 뛰어남.',
+        '창의적인 아이디어로 미술 작품을 완성도 있게 표현함.'
+      ],
+      '잘함': [
+        '체육 활동에 적극적으로 참여하고 협동심을 발휘함.',
+        '노래와 악기 연주에 즐겁게 참여함.',
+        '다양한 재료를 활용하여 작품을 성실히 완성함.'
+      ],
+      '보통': [
+        '체육 활동에 참여하나 기본 체력 향상이 필요함.',
+        '음악 활동에 참여하나 박자 감각이 다소 부족함.',
+        '미술 활동에 참여하나 완성도가 다소 미흡함.'
+      ],
+      '노력요함': [
+        '체육 활동 참여에 대한 흥미와 격려가 필요함.',
+        '음악 기본 개념 이해를 위한 반복 지도가 필요함.',
+        '미술 표현 활동에 대한 자신감 향상이 필요함.'
+      ]
+    }
+  };
+
+  var BUILTIN_PHRASES = [];
+  SUBJECTS.forEach(function(subject){
+    LEVELS.forEach(function(level, li){
+      var texts = PHRASE_BANK[subject.id][level];
+      texts.forEach(function(text, ni){
+        BUILTIN_PHRASES.push({
+          id: subject.id + '-' + li + '-' + ni,
+          subjectId: subject.id,
+          level: level,
+          unit: ((ni % 3) + 1) + '단원',
+          text: text,
+          isCustom: false
+        });
+      });
+    });
+  });
+
+  function loadJSON(key, fallback){
+    try{
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    }catch(e){
+      return fallback;
+    }
+  }
+  function saveJSON(key, value){
+    localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  var state = {
+    activeTab: SUBJECTS[0].id,
+    search: '',
+    level: 'all',
+    favorites: loadJSON(FAV_KEY, []),
+    customPhrases: loadJSON(CUSTOM_KEY, []),
+    editingId: null,
+    pendingDeleteId: null
+  };
+
+  function subjectById(id){
+    for(var i=0;i<SUBJECTS.length;i++){ if(SUBJECTS[i].id===id) return SUBJECTS[i]; }
+    return null;
+  }
+
+  function allPhrases(){
+    return BUILTIN_PHRASES.concat(state.customPhrases);
+  }
+
+  function findPhrase(id){
+    return allPhrases().filter(function(p){ return p.id === id; })[0] || null;
+  }
+
+  function normalize(str){
+    return (str || '').toString().normalize('NFC').trim().toLowerCase();
+  }
+
+  function persistFavorites(){ saveJSON(FAV_KEY, state.favorites); }
+  function persistCustom(){ saveJSON(CUSTOM_KEY, state.customPhrases); }
+
+  /* ---------- Actions ---------- */
+
+  function setTab(tabId){
+    state.activeTab = tabId;
+    state.editingId = null;
+    state.pendingDeleteId = null;
+    renderAll();
+  }
+
+  function setSearch(q){
+    state.search = q;
+    var input = document.getElementById('search-input');
+    if(input) input.value = q;
+    renderContent();
+  }
+
+  function setLevelFilter(level){
+    state.level = level;
+    renderAll();
+  }
+
+  function toggleFavorite(id){
+    var idx = state.favorites.indexOf(id);
+    if(idx === -1){ state.favorites.push(id); }
+    else{ state.favorites.splice(idx, 1); }
+    persistFavorites();
+    renderContent();
+  }
+
+  function copyPhrase(id){
+    var phrase = findPhrase(id);
+    if(!phrase) return;
+    var text = phrase.text;
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).catch(function(){});
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try{ document.execCommand('copy'); }catch(e){}
+        document.body.removeChild(ta);
+      }
+    }catch(e){ /* clipboard unavailable in this environment */ }
+    showToast('문구가 복사되었습니다!', true);
+  }
+
+  function addCustomPhrase(overrides){
+    overrides = overrides || {};
+    var id = 'custom-' + state.customPhrases.length + '-' + Math.floor(Math.random()*1e6);
+    var phrase = {
+      id: id,
+      subjectId: overrides.subjectId || SUBJECTS[0].id,
+      level: overrides.level || LEVELS[0],
+      unit: overrides.unit || '',
+      text: overrides.text || '',
+      isCustom: true
+    };
+    state.customPhrases.push(phrase);
+    persistCustom();
+    renderAll();
+    return id;
+  }
+
+  function updateCustomPhrase(id, overrides){
+    var phrase = state.customPhrases.filter(function(p){ return p.id === id; })[0];
+    if(!phrase) return false;
+    Object.keys(overrides).forEach(function(key){ phrase[key] = overrides[key]; });
+    persistCustom();
+    renderAll();
+    return true;
+  }
+
+  function deletePhrase(id, force){
+    if(!force && state.pendingDeleteId !== id){
+      state.pendingDeleteId = id;
+      renderContent();
+      return;
+    }
+    state.customPhrases = state.customPhrases.filter(function(p){ return p.id !== id; });
+    var favIdx = state.favorites.indexOf(id);
+    if(favIdx !== -1) state.favorites.splice(favIdx, 1);
+    state.pendingDeleteId = null;
+    persistCustom();
+    persistFavorites();
+    renderAll();
+  }
+
+  function exportDataString(){
+    return JSON.stringify({
+      favorites: state.favorites,
+      customPhrases: state.customPhrases
+    }, null, 2);
+  }
+
+  function triggerDownload(){
+    var blob = new Blob([exportDataString()], {type:'application/json'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '단원별_평어_사전_백업.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function importDataString(jsonStr){
+    try{
+      var data = JSON.parse(jsonStr);
+      if(Array.isArray(data.customPhrases)) state.customPhrases = data.customPhrases;
+      if(Array.isArray(data.favorites)) state.favorites = data.favorites;
+      persistCustom();
+      persistFavorites();
+      renderAll();
+      showToast('가져오기가 완료되었습니다!', true);
+      return true;
+    }catch(e){
+      showToast('가져오기에 실패했습니다. 파일을 확인해주세요.', false);
+      return false;
+    }
+  }
+
+  var toastTimer = null;
+  function showToast(message, success){
+    var toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.classList.toggle('success', !!success);
+    toast.hidden = false;
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.hidden = true; }, 3000);
+  }
+
+  /* ---------- Rendering ---------- */
+
+  function renderSidebar(){
+    var nav = document.getElementById('sidebar-nav');
+    var html = '<div class="sidebar-label">과목별</div>';
+    SUBJECTS.forEach(function(subject){
+      html += '<button class="sidebar-tab' + (state.activeTab === subject.id ? ' active' : '') + '" ' +
+        'data-tab="' + subject.id + '" data-testid="tab-' + subject.id + '">' +
+        '<span class="subject-dot" style="background:' + subject.fg + '"></span>' + subject.name + '</button>';
+    });
+    html += '<div class="sidebar-label">모음</div>';
+    html += '<button class="sidebar-tab' + (state.activeTab === 'favorites' ? ' active' : '') + '" ' +
+      'data-tab="favorites" data-testid="tab-favorites">' +
+      '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 9 22 9 16.5 13.5 18.5 21 12 16.5 5.5 21 7.5 13.5 2 9 9 9"/></svg>즐겨찾기</button>';
+    html += '<button class="sidebar-tab' + (state.activeTab === 'custom' ? ' active' : '') + '" ' +
+      'data-tab="custom" data-testid="tab-custom">' +
+      '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>나의 문구</button>';
+    nav.innerHTML = html;
+  }
+
+  function renderLevelFilter(){
+    var container = document.getElementById('level-filter');
+    var levels = ['all'].concat(LEVELS);
+    var labels = {all:'전체'};
+    container.innerHTML = levels.map(function(lvl){
+      var label = labels[lvl] || lvl;
+      return '<button class="level-chip' + (state.level === lvl ? ' active' : '') + '" ' +
+        'data-level="' + lvl + '" data-testid="level-chip-' + lvl + '">' + label + '</button>';
+    }).join('');
+    container.hidden = (state.activeTab === 'custom');
+  }
+
+  function getFilteredPhrases(){
+    var list;
+    if(state.activeTab === 'favorites'){
+      list = allPhrases().filter(function(p){ return state.favorites.indexOf(p.id) !== -1; });
+    } else if(state.activeTab === 'custom'){
+      list = state.customPhrases.slice();
+    } else {
+      list = allPhrases().filter(function(p){ return p.subjectId === state.activeTab; });
+    }
+
+    var q = normalize(state.search);
+    if(q){
+      list = list.filter(function(p){
+        var subject = subjectById(p.subjectId);
+        var haystack = normalize(p.text) + ' ' + normalize(subject ? subject.name : '') + ' ' + normalize(p.unit);
+        return haystack.indexOf(q) !== -1;
+      });
+    }
+
+    if(state.activeTab !== 'custom' && state.level !== 'all'){
+      list = list.filter(function(p){ return p.level === state.level; });
+    }
+
+    return list;
+  }
+
+  function renderCard(phrase){
+    var subject = subjectById(phrase.subjectId);
+    var isFav = state.favorites.indexOf(phrase.id) !== -1;
+    var isPendingDelete = state.pendingDeleteId === phrase.id;
+    var chipStyle = subject ? ('background:' + subject.bg + ';color:' + subject.fg) : '';
+    var subjectName = subject ? subject.name : '';
+
+    var actions = '';
+    actions += '<button class="icon-btn' + (isFav ? ' fav-active' : '') + '" data-action="favorite" data-id="' + phrase.id + '" ' +
+      'data-testid="fav-btn-' + phrase.id + '" aria-label="즐겨찾기 토글">' +
+      '<svg class="icon" viewBox="0 0 24 24" fill="' + (isFav ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 9 22 9 16.5 13.5 18.5 21 12 16.5 5.5 21 7.5 13.5 2 9 9 9"/></svg>' +
+      '</button>';
+    actions += '<button class="icon-btn copy-btn" data-action="copy" data-id="' + phrase.id + '" ' +
+      'data-testid="copy-btn-' + phrase.id + '" aria-label="문구 복사">' +
+      '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
+      '</button>';
+    if(phrase.isCustom){
+      actions += '<button class="icon-btn" data-action="edit" data-id="' + phrase.id + '" ' +
+        'data-testid="edit-btn-' + phrase.id + '" aria-label="문구 수정">' +
+        '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>' +
+        '</button>';
+      actions += '<button class="icon-btn delete-btn' + (isPendingDelete ? ' confirming' : '') + '" data-action="delete" data-id="' + phrase.id + '" ' +
+        'data-testid="delete-btn-' + phrase.id + '" aria-label="문구 삭제">' +
+        (isPendingDelete ?
+          '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>' :
+          '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>') +
+        '</button>';
+    }
+
+    return '<article class="phrase-card" data-testid="phrase-card-' + phrase.id + '">' +
+      '<div class="card-top">' +
+        '<span class="subject-chip" style="' + chipStyle + '">' + subjectName + '</span>' +
+        '<span class="card-meta">' + phrase.level + (phrase.unit ? ' · ' + phrase.unit : '') + '</span>' +
+      '</div>' +
+      '<p class="card-text">' + escapeHTML(phrase.text) + '</p>' +
+      '<div class="card-actions">' + actions + '</div>' +
+    '</article>';
+  }
+
+  function escapeHTML(str){
+    var div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function renderCardGrid(){
+    var grid = document.getElementById('card-grid');
+    var emptyState = document.getElementById('empty-state');
+    var list = getFilteredPhrases();
+
+    if(state.activeTab === 'custom'){
+      grid.hidden = list.length === 0;
+    } else {
+      grid.hidden = false;
+    }
+
+    if(list.length === 0){
+      grid.innerHTML = '';
+      emptyState.hidden = false;
+    } else {
+      emptyState.hidden = true;
+      grid.innerHTML = list.map(renderCard).join('');
+    }
+  }
+
+  function renderCustomFormOptions(){
+    var subjectSelect = document.getElementById('cf-subject');
+    var levelSelect = document.getElementById('cf-level');
+    if(subjectSelect.options.length === 0){
+      subjectSelect.innerHTML = SUBJECTS.map(function(s){ return '<option value="' + s.id + '">' + s.name + '</option>'; }).join('');
+    }
+    if(levelSelect.options.length === 0){
+      levelSelect.innerHTML = LEVELS.map(function(l){ return '<option value="' + l + '">' + l + '</option>'; }).join('');
+    }
+  }
+
+  function renderCustomFormState(){
+    var wrap = document.getElementById('custom-form-wrap');
+    wrap.hidden = state.activeTab !== 'custom';
+    if(wrap.hidden) return;
+
+    var submitBtn = document.getElementById('cf-submit');
+    var cancelBtn = document.getElementById('cf-cancel');
+
+    if(state.editingId){
+      var phrase = findPhrase(state.editingId);
+      if(phrase){
+        document.getElementById('cf-subject').value = phrase.subjectId;
+        document.getElementById('cf-level').value = phrase.level;
+        document.getElementById('cf-unit').value = phrase.unit || '';
+        document.getElementById('cf-text').value = phrase.text;
+      }
+      submitBtn.textContent = '수정 저장';
+      cancelBtn.hidden = false;
+    } else {
+      submitBtn.textContent = '추가';
+      cancelBtn.hidden = true;
+    }
+  }
+
+  function renderContent(){
+    renderLevelFilter();
+    renderCustomFormState();
+    renderCardGrid();
+  }
+
+  function renderAll(){
+    renderSidebar();
+    renderContent();
+  }
+
+  /* ---------- Event wiring ---------- */
+
+  document.addEventListener('DOMContentLoaded', function(){
+    renderCustomFormOptions();
+    renderAll();
+
+    document.getElementById('sidebar-nav').addEventListener('click', function(e){
+      var btn = e.target.closest('[data-tab]');
+      if(!btn) return;
+      setTab(btn.getAttribute('data-tab'));
+    });
+
+    document.getElementById('search-input').addEventListener('input', function(e){
+      setSearch(e.target.value);
+    });
+
+    document.getElementById('level-filter').addEventListener('click', function(e){
+      var btn = e.target.closest('[data-level]');
+      if(!btn) return;
+      setLevelFilter(btn.getAttribute('data-level'));
+    });
+
+    document.getElementById('card-grid').addEventListener('click', function(e){
+      var btn = e.target.closest('[data-action]');
+      if(!btn) return;
+      var id = btn.getAttribute('data-id');
+      var action = btn.getAttribute('data-action');
+      if(action === 'favorite') toggleFavorite(id);
+      else if(action === 'copy') copyPhrase(id);
+      else if(action === 'edit'){ state.editingId = id; renderContent(); document.getElementById('cf-text').focus(); }
+      else if(action === 'delete') deletePhrase(id, false);
+    });
+
+    document.getElementById('custom-form').addEventListener('submit', function(e){
+      e.preventDefault();
+      var overrides = {
+        subjectId: document.getElementById('cf-subject').value,
+        level: document.getElementById('cf-level').value,
+        unit: document.getElementById('cf-unit').value.trim(),
+        text: document.getElementById('cf-text').value.trim()
+      };
+      if(!overrides.text) return;
+
+      if(state.editingId){
+        updateCustomPhrase(state.editingId, overrides);
+        state.editingId = null;
+        showToast('평어가 수정되었습니다.', true);
+      } else {
+        addCustomPhrase(overrides);
+        showToast('나만의 평어가 추가되었습니다.', true);
+      }
+      document.getElementById('custom-form').reset();
+    });
+
+    document.getElementById('cf-cancel').addEventListener('click', function(){
+      state.editingId = null;
+      document.getElementById('custom-form').reset();
+      renderContent();
+    });
+
+    document.getElementById('export-btn').addEventListener('click', function(){
+      triggerDownload();
+      showToast('백업 파일을 내보냈습니다.', true);
+    });
+
+    document.getElementById('import-file').addEventListener('change', function(e){
+      var file = e.target.files[0];
+      if(!file) return;
+      var reader = new FileReader();
+      reader.onload = function(evt){ importDataString(evt.target.result); };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+  });
+
+  /* ---------- Test helpers (exposed globally) ---------- */
+  window.__getState = function(){
+    return JSON.parse(JSON.stringify({
+      activeTab: state.activeTab,
+      search: state.search,
+      level: state.level,
+      favorites: state.favorites,
+      customPhrases: state.customPhrases
+    }));
+  };
+  window.__setTab = setTab;
+  window.__setSearch = setSearch;
+  window.__setLevelFilter = setLevelFilter;
+  window.__toggleFavorite = toggleFavorite;
+  window.__copyPhrase = copyPhrase;
+  window.__addCustomPhrase = addCustomPhrase;
+  window.__updateCustomPhrase = updateCustomPhrase;
+  window.__deletePhrase = function(id){ deletePhrase(id, true); };
+  window.__exportData = exportDataString;
+  window.__importData = importDataString;
+  window.__getFilteredPhrases = function(){ return JSON.parse(JSON.stringify(getFilteredPhrases())); };
+})();
+</script>
+</body>
+</html>
